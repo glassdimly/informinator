@@ -1,0 +1,174 @@
+services:
+  informinator-signal-daemon:
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: Dockerfile.signal-daemon
+    container_name: informinator-signal-daemon
+    restart: unless-stopped
+    volumes:
+      - ./signal-cli-config:/signal-cli-config
+    env_file:
+      - .env
+    command: >
+      signal-cli -a ${SIGNAL_PHONE_NUMBER}
+      --config /signal-cli-config
+      daemon --http 0.0.0.0:8080 --receive-mode=on-connection
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8080/api/v1/rpc", "-X", "POST", "-H", "Content-Type: application/json", "-d", "{\"jsonrpc\":\"2.0\",\"method\":\"version\",\"id\":1}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    expose:
+      - "8080"
+    networks:
+      - informinator-network
+
+  informinator:
+    platform: linux/amd64
+    build:
+      context: .
+      platforms:
+        - linux/amd64
+    container_name: informinator-daemon
+    restart: unless-stopped
+    command: python -m src.main daemon
+    volumes:
+      - ./data:/data
+      - ./signal-cli-config:/signal-cli-config
+      - ./config:/app/config:ro
+    env_file:
+      - .env
+    environment:
+      - SIGNAL_DAEMON_HOST=informinator-signal-daemon
+      - SIGNAL_DAEMON_PORT=8080
+    depends_on:
+      informinator-signal-daemon:
+        condition: service_healthy
+    networks:
+      - informinator-network
+    stdin_open: true
+    tty: true
+
+  # ===== Bot 2 =====
+  informinator-signal-daemon-2:
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: Dockerfile.signal-daemon
+    container_name: informinator-signal-daemon-2
+    restart: unless-stopped
+    volumes:
+      - ./signal-cli-config-2:/signal-cli-config
+    environment:
+      - SIGNAL_PHONE_NUMBER=${SIGNAL_PHONE_NUMBER_2}
+    command: >
+      signal-cli -a ${SIGNAL_PHONE_NUMBER_2}
+      --config /signal-cli-config
+      daemon --http 0.0.0.0:8080 --receive-mode=on-connection
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8080/api/v1/rpc", "-X", "POST", "-H", "Content-Type: application/json", "-d", "{\"jsonrpc\":\"2.0\",\"method\":\"version\",\"id\":1}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    expose:
+      - "8080"
+    networks:
+      - informinator-network
+    profiles:
+      - multi
+
+  informinator-2:
+    platform: linux/amd64
+    build:
+      context: .
+      platforms:
+        - linux/amd64
+    container_name: informinator-daemon-2
+    restart: unless-stopped
+    command: python -m src.main daemon
+    volumes:
+      - ./data-2:/data
+      - ./signal-cli-config-2:/signal-cli-config
+      - ./config:/app/config:ro
+    env_file:
+      - .env
+    environment:
+      - SIGNAL_PHONE_NUMBER=${SIGNAL_PHONE_NUMBER_2}
+      - SIGNAL_DAEMON_HOST=informinator-signal-daemon-2
+      - SIGNAL_DAEMON_PORT=8080
+      - DB_PATH=/data/informinator.db
+    depends_on:
+      informinator-signal-daemon-2:
+        condition: service_healthy
+    networks:
+      - informinator-network
+    stdin_open: true
+    tty: true
+    profiles:
+      - multi
+
+  # ===== Bot 3 =====
+  informinator-signal-daemon-3:
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: Dockerfile.signal-daemon
+    container_name: informinator-signal-daemon-3
+    restart: unless-stopped
+    volumes:
+      - ./signal-cli-config-3:/signal-cli-config
+    environment:
+      - SIGNAL_PHONE_NUMBER=${SIGNAL_PHONE_NUMBER_3}
+    command: >
+      signal-cli -a ${SIGNAL_PHONE_NUMBER_3}
+      --config /signal-cli-config
+      daemon --http 0.0.0.0:8080 --receive-mode=on-connection
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8080/api/v1/rpc", "-X", "POST", "-H", "Content-Type: application/json", "-d", "{\"jsonrpc\":\"2.0\",\"method\":\"version\",\"id\":1}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    expose:
+      - "8080"
+    networks:
+      - informinator-network
+    profiles:
+      - multi
+
+  informinator-3:
+    platform: linux/amd64
+    build:
+      context: .
+      platforms:
+        - linux/amd64
+    container_name: informinator-daemon-3
+    restart: unless-stopped
+    command: python -m src.main daemon
+    volumes:
+      - ./data-3:/data
+      - ./signal-cli-config-3:/signal-cli-config
+      - ./config:/app/config:ro
+    env_file:
+      - .env
+    environment:
+      - SIGNAL_PHONE_NUMBER=${SIGNAL_PHONE_NUMBER_3}
+      - SIGNAL_DAEMON_HOST=informinator-signal-daemon-3
+      - SIGNAL_DAEMON_PORT=8080
+      - DB_PATH=/data/informinator.db
+    depends_on:
+      informinator-signal-daemon-3:
+        condition: service_healthy
+    networks:
+      - informinator-network
+    stdin_open: true
+    tty: true
+    profiles:
+      - multi
+
+networks:
+  informinator-network:
+    name: informinator-network

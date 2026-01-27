@@ -1,0 +1,15 @@
+# Informinator Configuration
+
+# Signal-CLI settings
+signal:
+  # Phone number is set via environment variable SIGNAL_PHONE_NUMBER
+  config_dir: /signal-cli-config
+
+# Database settings (encrypted with SQLCipher)
+database:
+  path: /data/informinator.db
+
+# Logging settings
+logging:
+  level: INFO  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
