@@ -1,5 +1,5 @@
 # Core dependencies
-python-dotenv==1.0.0
+python-dotenv==1.2.5
 pyyaml==6.0.1
 click==8.1.7
 
@@ -8,7 +8,7 @@ sqlalchemy==2.0.23
 pysqlcipher3==1.2.0  # Encrypted SQLite for Informinator
 
 # HTTP requests (Signal daemon communication)
-requests==2.31.0
+requests==2.34.2
 
 # SSE streaming for signal-cli daemon
 sseclient-py==1.8.0
